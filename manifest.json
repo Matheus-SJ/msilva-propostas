@@ -1,0 +1,18 @@
+{
+  "name": "MSILVA Engenharia Solar - Propostas",
+  "short_name": "MSILVA Solar",
+  "description": "Gerador de Propostas Comerciais da MSILVA Engenharia Solar",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1f1f1f",
+  "theme_color": "#f2b705",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
