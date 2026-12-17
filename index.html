@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#f2b705">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MSILVA Solar">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>MSILVA Engenharia Solar — Gerador de Propostas</title>
+  <style>
+    /* ========== ESTILO DO APP (TELA) ========== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #1f2937;
+    }
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+    .app-header {
+      background: #1f1f1f;
+      color: #ffffff;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border-bottom: 4px solid #f2b705;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .app-header h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .app-header p {
+      font-size: 0.78rem;
+      color: #d1d5db;
+      margin-top: 2px;
+    }
+    .badge-kwp {
+      background: #f2b705;
+      color: #1f1f1f;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #1f1f1f;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      background: #f2b705;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 460px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .field {
+      margin-bottom: 11px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: #111827;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: #f2b705;
+    }
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 460px) {
+      .checks { grid-template-columns: 1fr; }
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .check-item input { width: 17px; height: 17px; accent-color: #1f1f1f; }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn-primary {
+      background: #1f1f1f;
+      color: #f2b705;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: #374151;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .hidden { display: none !important; }
+
+    /* ========== ÁREA DE IMPRESSÃO / PDF ========== */
+    #print-area {
+      display: none;
+    }
+    @media print {
+      @page { size: A4; margin: 0; }
+      body { background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .app-shell { display: none !important; }
+      #print-area { display: block !important; }
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      page-break-after: always;
+      background: #ffffff;
+      color: #222222;
+    }
+    .page:last-child { page-break-after: auto; }
+    .cover-photo-wrap {
+      width: 100%;
+      height: 118mm;
+      overflow: hidden;
+      border-bottom: 5px solid #f2b705;
+    }
+    .cover-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-body { flex: 1; padding: 18mm 20mm 14mm 20mm; display: flex; flex-direction: column; }
+    .cover-logo .logo-svg { width: 72mm; height: auto; margin-bottom: 10mm; display: block; }
+    .cover-title { font-size: 25pt; font-weight: 900; line-height: 1.15; color: #2a2a2a; letter-spacing: -0.3px; margin-bottom: 11mm; }
+    .cover-fields { font-size: 11pt; line-height: 2.05; color: #222222; }
+    .cover-fields .row { display: flex; align-items: baseline; gap: 6px; }
+    .cover-fields .lbl { font-weight: 700; white-space: nowrap; }
+    .field-line { display: inline-block; border-bottom: 1px solid #444444; width: 95mm; height: 12px; }
+    .field-value { font-weight: 500; }
+
+    .inner-body { flex: 1; padding: 12mm 16mm 10mm 16mm; display: flex; flex-direction: column; }
+    .inner-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 5mm; border-bottom: 1px solid #333333; margin-bottom: 9mm; }
+    .inner-logo .logo-svg { width: 48mm; height: auto; display: block; }
+    .company-info { text-align: right; font-size: 8.5pt; color: #555555; line-height: 1.4; }
+    .section-title { display: flex; align-items: center; gap: 8px; font-size: 14pt; font-weight: 800; color: #222222; margin-bottom: 5mm; }
+    .section-title::before { content: ""; display: inline-block; width: 4.5px; height: 18px; background: #f2b705; }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-bottom: 7mm; }
+    .summary-card { background: #262626; color: #ffffff; border-radius: 7px; padding: 5.5mm 4mm; text-align: center; }
+    .summary-card .val { font-size: 17pt; font-weight: 800; margin-bottom: 2px; }
+    .summary-card .sub { font-size: 8.5pt; color: #e0e0e0; }
+
+    .items-table { width: 100%; border-collapse: collapse; margin-bottom: 8mm; font-size: 9.5pt; }
+    .items-table thead th { background: #262626; color: #ffffff; text-align: left; padding: 3.2mm 4mm; font-weight: 700; }
+    .items-table thead th.qty { text-align: center; width: 28mm; }
+    .items-table tbody td { padding: 3.2mm 4mm; border-bottom: 1px solid #d4d4d4; color: #222222; }
+    .items-table tbody tr:nth-child(even) { background: #f5f5f5; }
+    .items-table tbody td.qty { text-align: center; font-weight: 500; }
+
+    .guarantees-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm 5mm; margin-bottom: 5mm; }
+    .pill-row { display: flex; border: 1px solid #333333; border-radius: 6px; overflow: hidden; min-height: 12mm; }
+    .pill-key { background: #262626; color: #ffffff; font-weight: 700; font-size: 9.5pt; padding: 3mm 4mm; width: 38%; display: flex; align-items: center; }
+    .pill-val { background: #ffffff; color: #222222; font-size: 9.5pt; padding: 3mm 4mm; flex: 1; display: flex; align-items: center; line-height: 1.35; }
+    .footnote { font-size: 8.2pt; font-style: italic; color: #444444; line-height: 1.45; }
+
+    .stack-pills { display: flex; flex-direction: column; gap: 3.5mm; margin-bottom: 7mm; }
+    .stack-pills .pill-key { width: 36%; }
+    .pill-val.price { font-size: 13pt; font-weight: 800; }
+    .callout { background: #f4f4f4; border-left: 4.5px solid #f2b705; padding: 4.5mm 5mm; font-size: 9.5pt; color: #222222; margin-bottom: 9mm; }
+    .signatures { margin-top: auto; margin-bottom: 14mm; display: grid; grid-template-columns: 1fr 1fr; gap: 18mm; text-align: center; font-size: 9.5pt; color: #333333; }
+    .sig-box { border-top: 1px solid #222222; padding-top: 2.5mm; line-height: 1.4; }
+    .footer { background: #1f1f1f; color: #ffffff; padding: 4.5mm 16mm; display: flex; justify-content: space-between; align-items: center; font-size: 9pt; margin-top: auto; }
+    .footer .hl { color: #f2b705; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <div class="app-header">
+      <div>
+        <h1>MSILVA Engenharia Solar</h1>
+        <p>Gerador Rápido de Propostas Comerciais</p>
+      </div>
+      <div class="badge-kwp" id="badgeKwp">6,93 kWp</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dados do Cliente e Proposta</div>
+      <div class="field">
+        <label>Nome do Cliente (opcional)</label>
+        <input type="text" id="cliente" placeholder="Deixe vazio para linha em branco">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>CPF / CNPJ (opcional)</label>
+          <input type="text" id="cpf" placeholder="000.000.000-00">
+        </div>
+        <div class="field">
+          <label>Tipo de Sistema</label>
+          <select id="tipoSistema" onchange="toggleHibrido()">
+            <option value="ON-GRID">ON-GRID</option>
+            <option value="HÍBRIDO">HÍBRIDO</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dimensionamento e Equipamentos</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Qtd. de Módulos</label>
+          <input type="number" id="qtdModulos" value="11" min="1" oninput="atualizarKwp()">
+        </div>
+        <div class="field">
+          <label>Potência por Módulo (W)</label>
+          <input type="number" id="potModulo" value="630" min="100" oninput="atualizarKwp()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Geração Estimada (kWh/mês)</label>
+          <input type="text" id="geracao" value="800 kWh/mês">
+        </div>
+        <div class="field">
+          <label>Potência do Inversor</label>
+          <input type="text" id="potInversor" value="6 kW">
+        </div>
+      </div>
+      <div class="field">
+        <label>Marca / Modelo do Inversor</label>
+        <input type="text" id="modeloInversor" value="Inversor On-Grid 6 kW, Auxsol">
+      </div>
+      <div id="hibridoBox" class="grid-2 hidden">
+        <div class="field">
+          <label>Capacidade Total Bateria</label>
+          <input type="text" id="bateriaKwh" value="15,36 kWh">
+        </div>
+        <div class="field">
+          <label>Qtd. e Modelo da Bateria</label>
+          <input type="text" id="bateriaDesc" value="3x Bateria de lítio 5,12 kWh">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Garantias</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Garantia Inversor</label>
+          <input type="text" id="garantiaInv" value="10 anos">
+        </div>
+        <div class="field">
+          <label>Garantia Painéis (Defeito / Eficiência)</label>
+          <input type="text" id="garantiaPain" value="Defeito: 15 anos | Eficiência: 30 anos">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Serviços Inclusos</div>
+      <div class="checks">
+        <label class="check-item"><input type="checkbox" id="srvKit" checked> Kit Solar Completo</label>
+        <label class="check-item"><input type="checkbox" id="srvProj" checked> Projeto / Homologação</label>
+        <label class="check-item"><input type="checkbox" id="srvInst" checked> Instalação Completa</label>
+        <label class="check-item"><input type="checkbox" id="srvSeg" checked> 01 Ano de Seguro</label>
+        <label class="check-item"><input type="checkbox" id="srvPos" checked> Pós-Venda</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Investimento</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Valor à Vista</label>
+          <input type="text" id="valorVista" value="R$ 18.590,70">
+        </div>
+        <div class="field">
+          <label>Prazo de Instalação</label>
+          <input type="text" id="prazo" value="60 dias">
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="gerarPdf()">Gerar Proposta em PDF</button>
+      <button class="btn-secondary" onclick="limparCampos()">Limpar Campos</button>
+      <div class="hint">No celular, ao abrir a tela de impressão, escolha <strong>Salvar como PDF</strong> para baixar e enviar no WhatsApp.</div>
+    </div>
+  </div>
+
+  <!-- ÁREA DE IMPRESSÃO A4 (3 PÁGINAS) -->
+  <div id="print-area"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const LOGO_SVG = `<svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3515.35 1373.35"><defs><style>.cls-1{fill:#2d2d2d;}.cls-sub{fill:#2d2d2d;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-weight:800;font-size:122px;letter-spacing:42px;}</style></defs><text class="cls-sub" x="1195" y="1120">ENGENHARIA SOLAR</text><g><g><path class="cls-1" d="M688.47,709.48l-9.97,14.35v124.29h155.29l170.94-245.5h126.29v-333.11h-65.47c-44.35,0-85.89,21.7-111.23,58.09l-265.86,381.87Z"/><path class="cls-1" d="M613.03,269.55c-44.36,0-85.92,21.71-111.25,58.13l-51.16,73.54-313.18,446.94h243.41l79.74-113.83,91.6-131.67h126.29v-333.11h-65.44Z"/></g><path class="cls-1" d="M1646.64,529.04l-.28-.21c-34.08-24.86-75.64-32.84-171-32.84h-32.45c-91.95,0-99.43-25.56-99.43-56.45,0-22,8.39-40.98,21.7-50.28,15.73-9.57,34.61-12.64,77.73-12.64h241.26v-106.94h-241.26c-70.47,0-111.38,7.79-146.22,27.96-52.67,32.34-82.88,88.5-82.88,154.08,0,57.62,23.61,104.24,66.49,131.28,31.78,19.96,76.42,28.86,144.76,28.86h44.62c44.43,0,64.52,1.45,76.87,5.56,29.51,9.57,33.91,41.57,33.91,59.8,0,42.81-14.62,64.55-94.57,64.55h-252.62v106.95h242.07c81.15,0,114.75-5.2,149.75-23.15,54.83-27.87,85.02-81.42,85.02-150.78,0-61.65-23.14-114.77-63.49-145.74Z"/><rect class="cls-1" x="1769.71" y="269.67" width="124.8" height="579.04"/><path class="cls-1" d="M2124.92,711.3c-14.42-16.78-20.04-47.15-20.04-107.91v-333.73h-124.8v343.76c-2.2,81.98,15.47,140.76,54.01,179.71,37.04,37.44,92.28,55.63,168.88,55.63,2.66,0,5.37-.02,7.83-.07h152.03v-106.95h-135.28c-48.85.82-79.61-8.42-102.62-30.45Z"/><polygon class="cls-1" points="2742.55 269.67 2568.06 697.95 2395.84 269.67 2254.4 269.67 2502.69 848.71 2630.8 848.71 2877.34 269.67 2742.55 269.67"/><path class="cls-1" d="M3147.8,269.71h-139.13l-239.62,579.04h132.82l57.65-141.23h230.52l55.25,141.23h132.62l-230.12-579.04ZM3000.46,600.63l75.67-193.68,72.07,193.68h-147.74Z"/></g></svg>`;
+
+    const COVER_SVG_URI = 'data:image/svg+xml;base64,' + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient><linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b45309"/><stop offset="50%" stop-color="#9a3412"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="60%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><pattern id="tiles" width="40" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><path d="M0 14 Q10 4 20 14 T40 14" fill="none" stroke="#431407" stroke-opacity="0.35" stroke-width="2"/><line x1="20" y1="0" x2="20" y2="28" stroke="#431407" stroke-opacity="0.25" stroke-width="1.5"/></pattern></defs><rect width="1200" height="520" fill="url(#sky)"/><polygon points="0,120 1200,0 1200,520 0,520" fill="url(#roof)"/><polygon points="0,120 1200,0 1200,520 0,520" fill="url(#tiles)"/><g transform="translate(150, 75) skewX(-18) rotate(-6)"><rect x="-10" y="-10" width="840" height="340" rx="6" fill="#cbd5e1" stroke="#94a3b8" stroke-width="4"/><rect x="0" y="0" width="820" height="320" fill="url(#panel)"/><g stroke="#e2e8f0" stroke-width="4" opacity="0.85"><line x1="205" y1="0" x2="205" y2="320"/><line x1="410" y1="0" x2="410" y2="320"/><line x1="615" y1="0" x2="615" y2="320"/><line x1="0" y1="160" x2="820" y2="160"/></g><polygon points="0,0 320,0 140,320 0,320" fill="#ffffff" opacity="0.08"/></g></svg>`);
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function calcularKwp() {
+      const q = parseFloat(document.getElementById('qtdModulos').value) || 0;
+      const w = parseFloat(document.getElementById('potModulo').value) || 0;
+      return ((q * w) / 1000).toFixed(2).replace('.', ',') + ' kWp';
+    }
+
+    function atualizarKwp() {
+      document.getElementById('badgeKwp').textContent = calcularKwp();
+    }
+
+    function toggleHibrido() {
+      const isHib = document.getElementById('tipoSistema').value === 'HÍBRIDO';
+      document.getElementById('hibridoBox').classList.toggle('hidden', !isHib);
+    }
+
+    function limparCampos() {
+      document.getElementById('cliente').value = '';
+      document.getElementById('cpf').value = '';
+      document.getElementById('geracao').value = '';
+      document.getElementById('valorVista').value = 'R$ ';
+    }
+
+    function gerarPdf() {
+      const cliente = document.getElementById('cliente').value.trim();
+      const cpf = document.getElementById('cpf').value.trim();
+      const tipo = document.getElementById('tipoSistema').value;
+      const isHib = tipo === 'HÍBRIDO';
+      const qtd = document.getElementById('qtdModulos').value.trim();
+      const potMod = document.getElementById('potModulo').value.trim();
+      const kwp = calcularKwp();
+      const potInv = document.getElementById('potInversor').value.trim();
+      const modInv = document.getElementById('modeloInversor').value.trim();
+      const geracao = document.getElementById('geracao').value.trim();
+      const batKwh = document.getElementById('bateriaKwh').value.trim();
+      const batDesc = document.getElementById('bateriaDesc').value.trim();
+      const garInv = document.getElementById('garantiaInv').value.trim();
+      const garPain = document.getElementById('garantiaPain').value.trim().replace('|', '<br>');
+      const valor = document.getElementById('valorVista').value.trim();
+      const prazo = document.getElementById('prazo').value.trim();
+      const hoje = new Date().toLocaleDateString('pt-BR');
+
+      const itens = [
+        { desc: `Módulo Fotovoltaico ${potMod} W`, qtd },
+        { desc: modInv, qtd: '1' }
+      ];
+      if (isHib && batDesc) itens.push({ desc: batDesc, qtd: 'Inclusa' });
+      if (document.getElementById('srvKit').checked) itens.push({ desc: 'Kit Solar Completo (cabos, conectores MC4 e estruturas de fixação)', qtd: 'Incluso' });
+      if (document.getElementById('srvProj').checked) itens.push({ desc: 'Projeto e Homologação junto à concessionária', qtd: 'Incluso' });
+      if (document.getElementById('srvInst').checked) itens.push({ desc: 'Instalação completa do sistema', qtd: 'Inclusa' });
+      if (document.getElementById('srvSeg').checked) itens.push({ desc: 'Seguro do sistema (01 ano)', qtd: 'Incluso' });
+      if (document.getElementById('srvPos').checked) itens.push({ desc: 'Acompanhamento Pós-Venda', qtd: 'Incluso' });
+
+      const rowsHtml = itens.map(i => `<tr><td>${esc(i.desc)}</td><td class="qty">${esc(i.qtd)}</td></tr>`).join('');
+      const card3Val = isHib ? esc(batKwh) : esc(geracao);
+      const card3Lbl = isHib ? 'bateria de lítio' : 'geração estimada';
+      const g4Titulo = isHib ? 'Bateria' : 'Seguro';
+      const g4Valor = isHib ? '5 anos' : (document.getElementById('srvSeg').checked ? '1 ano' : 'Não incluso');
+
+      const footer = `<div class="footer"><div><span class="hl">WhatsApp</span> (94) 98118-4318</div><div><span class="hl">Instagram</span> @msilvasolar</div><div>Marabá e região · PA</div></div>`;
+      const header = `<div class="inner-header"><div class="inner-logo">${LOGO_SVG}</div><div class="company-info"><div>MSILVA ENGENHARIA E SERVIÇOS LTDA</div><div>CNPJ 51.865.841/0001-00</div></div></div>`;
+
+      const clienteHtml = cliente ? `<span class="field-value">${esc(cliente)}</span>` : `<span class="field-line"></span>`;
+      const cpfHtml = cpf ? `<span class="field-value">${esc(cpf)}</span>` : `<span class="field-line"></span>`;
+
+      document.title = cliente ? `Proposta - ${cliente}` : `Proposta MSILVA - ${kwp}`;
+
+      document.getElementById('print-area').innerHTML = `
+        <div class="page">
+          <div class="cover-photo-wrap"><img src="${COVER_SVG_URI}" class="cover-photo"></div>
+          <div class="cover-body">
+            <div class="cover-logo">${LOGO_SVG}</div>
+            <div class="cover-title">PROPOSTA COMERCIAL<br>SISTEMA SOLAR ${esc(tipo)}</div>
+            <div class="cover-fields">
+              <div class="row"><span class="lbl">Cliente:</span> ${clienteHtml}</div>
+              <div class="row"><span class="lbl">CPF/CNPJ:</span> ${cpfHtml}</div>
+              <div class="row"><span class="lbl">Consultor:</span> <span>Aloísio de Jesus Neto, Diretor Comercial</span></div>
+              <div class="row"><span class="lbl">Data:</span> <span>${hoje}</span></div>
+            </div>
+          </div>
+          ${footer}
+        </div>
+        <div class="page">
+          <div class="inner-body">
+            ${header}
+            <div class="section-title">Detalhes do seu projeto fotovoltaico</div>
+            <div class="cards-3">
+              <div class="summary-card"><div class="val">${esc(kwp)}</div><div class="sub">potência dos painéis</div></div>
+              <div class="summary-card"><div class="val">${esc(potInv)}</div><div class="sub">inversor ${esc(tipo.toLowerCase())}</div></div>
+              <div class="summary-card"><div class="val">${card3Val}</div><div class="sub">${card3Lbl}</div></div>
+            </div>
+            <table class="items-table"><thead><tr><th>Descrição do item</th><th class="qty">Quantidade</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+            <div class="section-title">Garantias*</div>
+            <div class="guarantees-grid">
+              <div class="pill-row"><div class="pill-key">Inversor</div><div class="pill-val">${esc(garInv)}</div></div>
+              <div class="pill-row"><div class="pill-key">${g4Titulo}</div><div class="pill-val">${g4Valor}</div></div>
+              <div class="pill-row"><div class="pill-key">Serviços</div><div class="pill-val">1 ano</div></div>
+              <div class="pill-row"><div class="pill-key">Painéis</div><div class="pill-val">${garPain}</div></div>
+            </div>
+            <div class="footnote">* As garantias do inversor e dos painéis são concedidas pelos respectivos fabricantes, nas condições e prazos de cada um. A garantia contratual da MSILVA Engenharia Solar refere-se exclusivamente aos serviços por ela prestados (1 ano), sem prejuízo dos direitos assegurados pelo Código de Defesa do Consumidor.</div>
+          </div>
+          ${footer}
+        </div>
+        <div class="page">
+          <div class="inner-body">
+            ${header}
+            <div class="section-title">Investimento e condições de pagamento</div>
+            <div class="stack-pills">
+              <div class="pill-row"><div class="pill-key">Valor à vista (único)</div><div class="pill-val price">${esc(valor)}</div></div>
+              <div class="pill-row"><div class="pill-key">Prazo de instalação</div><div class="pill-val">${esc(prazo)}</div></div>
+            </div>
+            <div class="callout">O valor engloba todo o sistema devidamente instalado, homologado e pronto para utilização.</div>
+            <div class="section-title">Dados para pagamento</div>
+            <div class="stack-pills">
+              <div class="pill-row"><div class="pill-key">Favorecido</div><div class="pill-val">MSILVA Engenharia e Serviços Ltda</div></div>
+              <div class="pill-row"><div class="pill-key">Banco</div><div class="pill-val">077 - Banco Inter</div></div>
+              <div class="pill-row"><div class="pill-key">Pix (CNPJ)</div><div class="pill-val">51.865.841/0001-00</div></div>
+            </div>
+            <div class="signatures">
+              <div class="sig-box">MSILVA Engenharia Solar<br>Aloísio de Jesus Neto</div>
+              <div class="sig-box">Cliente</div>
+            </div>
+          </div>
+          ${footer}
+        </div>`;
+
+      setTimeout(() => window.print(), 100);
+    }
+  </script>
+</body>
+</html>
